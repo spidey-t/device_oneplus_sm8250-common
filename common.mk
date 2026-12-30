@@ -121,7 +121,8 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set,libcameraservice,ext_lib,//$(LOCAL_PATH):libcameraservice_extension.oneplus_sm8250)
 
 # Dalvik
-$(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
+# lemonades ships with 8GB/12GB RAM; use the 8GB profile as the safe common base.
+$(call inherit-product, frameworks/native/build/phone-xhdpi-8192-dalvik-heap.mk)
 
 # DebugFS
 PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
@@ -298,6 +299,13 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service-qti
 
 $(call soong_config_set,qtipower,tap_to_wake_node,/proc/touchpanel/double_tap_enable)
+
+# ADPF CPU hint sessions for SurfaceFlinger and HWUI
+# QTI power HAL implements these via its PowerHintSession, so no powerhint.json
+# AdpfConfig (libperfmgr-only) is needed.
+PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+    debug.sf.enable_adpf_cpu_hint=true \
+    debug.hwui.use_hint_manager=true
 
 # QTI fwk-detect
 PRODUCT_PACKAGES += \
